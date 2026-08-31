@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:to_do_app/screens/after_account_screens/creating_task_page.dart';
 import 'package:to_do_app/screens/after_account_screens/task_details_page.dart';
 import 'package:to_do_app/utils/reusables.dart/bottom_sheets.dart';
 import 'package:to_do_app/utils/state/provider_page.dart';
@@ -28,13 +29,10 @@ class Tasks extends StatelessWidget {
           builder: (context, snp) {
             if (snp.connectionState == ConnectionState.waiting) {
               return Center(child: const GlobalIndicator());
+            } else if (snp.hasError) {
+              return const _ErrorBox();
             } else if (!snp.hasData || snp.data!.docs.isEmpty) {
-              return Center(
-                child: Text(
-                  'No $appBarTitle Tasks Present',
-                  style: Style.black14,
-                ),
-              );
+              return const _EmptyContainer();
             }
             final data = snp.data!.docs;
             return ListView.builder(
@@ -76,6 +74,92 @@ class Tasks extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _ErrorBox extends StatelessWidget {
+  const _ErrorBox();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisAlignment: .center,
+      children: [
+        Container(
+          padding: const .all(20),
+          decoration: BoxDecoration(
+            color: c.primaryFixed,
+            borderRadius: .circular(15),
+          ),
+          child: Icon(Icons.cloud_off, size: 30, color: c.error),
+        ),
+        const SizedBox(height: 10),
+        const Text('Couldn\'t load your tasks', style: Style.blc13),
+        const SizedBox(height: 5),
+        Padding(
+          padding: const .symmetric(horizontal: 20),
+          child: const Text(
+            textAlign: .center,
+            'Something went wrong while fetching this list. Check your connection and try again.',
+            style: Style.gry12,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyContainer extends StatelessWidget {
+  const _EmptyContainer();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisAlignment: .center,
+      children: [
+        Container(
+          padding: const .all(20),
+          decoration: BoxDecoration(
+            color: c.primaryFixed,
+            borderRadius: .circular(15),
+            border: BoxBorder.all(color: c.onSurface, width: 1.5),
+          ),
+          child: Icon(Icons.checklist, size: 30, color: c.onSurface),
+        ),
+        const SizedBox(height: 20),
+        const Text('Nothing present right now', style: Style.blc13),
+        const SizedBox(height: 5),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: const Text(
+            textAlign: .center,
+            'Tasks you add or move here will show up on this page.',
+            style: Style.gry12,
+          ),
+        ),
+        const SizedBox(height: 20),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: c.primary,
+            fixedSize: Size(180, 50),
+            shape: RoundedRectangleBorder(borderRadius: .circular(15)),
+          ),
+          onPressed: () {
+            Navigator.of(context).pushReplacement(navigate(TaskCreationPage()));
+          },
+          child: Row(
+            mainAxisAlignment: .center,
+            children: [
+              Icon(Icons.add, color: c.surface, size: 25),
+              const SizedBox(width: 8),
+              const Text('Add a task', style: Style.blc13),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

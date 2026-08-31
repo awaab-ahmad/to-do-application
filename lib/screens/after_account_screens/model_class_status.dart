@@ -226,7 +226,7 @@ class _DeleteRow extends StatelessWidget {
         IconButton(
           onPressed: () async {
             final p = context.read<StateManagementProvider>();
-            await p.deletingMultipleTasks();
+            await p.permanentDeletingTasks();
           },
           icon: Icon(Icons.delete, color: c.error, size: 30),
         ),

@@ -130,7 +130,7 @@ class StateManagementProvider extends ChangeNotifier {
             .doc(auth.currentUser!.uid)
             .collection('Tasks')
             .doc(id);
-        batch.update(ref, {'Task Status': moveTo});
+        batch.update(ref, {'Task Status': moveTo, 'Category Name': 'Not Set'});
       }
       await batch.commit();
     } catch (e) {
@@ -143,7 +143,7 @@ class StateManagementProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> deletingMultipleTasks() async {
+  Future<void> permanentDeletingTasks() async {
     if (toSelectMList.isEmpty) return;
     isSettingTask = true;
     notifyListeners();
@@ -155,7 +155,7 @@ class StateManagementProvider extends ChangeNotifier {
             .collection('Users')
             .doc(auth.currentUser!.uid)
             .collection('Tasks')
-            .doc(id);
+            .doc(id);       
         batch.delete(ref);
       }
       await batch.commit();
