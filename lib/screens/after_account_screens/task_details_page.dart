@@ -486,10 +486,15 @@ class _TimeLineBox extends StatelessWidget {
                     size: 30,
                   ),
                   const SizedBox(width: 10),
-                  const Text(
-                    maxLines: 2,
-                    style: Style.deepOrg10,
-                    'Tap Save to keep changes, or Cancel to \ndiscard them.',
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          'Tap Save to keep changes, or Cancel to discard them',
+                          style: Style.deepOrg10,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -504,7 +509,7 @@ class _TimeLineBox extends StatelessWidget {
 // Making the Styling and the other Data for the Widgets
 class _TimeLineReused extends StatelessWidget {
   final String title;
-  const _TimeLineReused({super.key, required this.title});
+  const _TimeLineReused({required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -560,12 +565,26 @@ class _LastButtons extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: ElevatedButton(
-                  onPressed: () async {
-                    await p.pushingUpdatedData(taskId, context, comDate);
+                child: Selector<StateManagementProvider, bool>(
+                  selector: (_, pro) => pro.isSettingTask,
+                  builder: (_, isSetting, child) {
+                    return ElevatedButton(
+                      onPressed: !isSetting
+                          ? () async {
+                              await p.pushingUpdatedData(
+                                taskId,
+                                context,
+                                comDate,
+                              );
+                            }
+                          : null,
+                      style: btnStl(
+                        c.primary,
+                        !isSetting ? c.primary : c.primaryContainer,
+                      ),
+                      child: const Text('Save changes', style: Style.blc11),
+                    );
                   },
-                  style: btnStl(c.primary, c.primary),
-                  child: const Text('Save changes', style: Style.blc11),
                 ),
               ),
             ],
@@ -573,70 +592,6 @@ class _LastButtons extends StatelessWidget {
         }
         return const SizedBox.shrink();
       },
-    );
-  }
-}
-// ignore: must_be_immutable
-
-class _EditDateSec extends StatelessWidget {
-  final String completionDate;
-  const _EditDateSec({required this.completionDate});
-
-  @override
-  Widget build(BuildContext context) {
-    final sz = MediaQuery.sizeOf(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text('Change Completion Date:', style: Style.black11),
-            ElevatedButton(
-              onPressed: () async {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                });
-                final date = await showDatePicker(
-                  context: (context),
-                  builder: (context, child) {
-                    return Theme(
-                      data: Theme.of(context).copyWith(
-                        colorScheme: ColorScheme.light(primary: Colors.blue),
-                      ),
-                      child: child!,
-                    );
-                  },
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime(2035),
-                );
-                if (date != null) {
-                  // ignore: use_build_context_synchronously
-                  context.read<StateManagementProvider>().assigningDate(date);
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                overlayColor: const Color(0xFF000000),
-                fixedSize: Size(sz.width * 0.33, sz.height * 0.06),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                backgroundColor: Theme.of(context).colorScheme.onPrimaryFixed,
-              ),
-              child: const Text('Select', style: Style.black12),
-            ),
-          ],
-        ),
-        const SizedBox(height: 05),
-        completionDate == 'No completion date set'
-            ? const Text('Current Date: ...', style: Style.black11)
-            : Text('Current Date: $completionDate', style: Style.black11),
-        Selector<StateManagementProvider, String>(
-          selector: (_, pro) => pro.taskCompletionDate,
-          builder: (_, comDate, _) =>
-              Text('Change to: $comDate', style: Style.black11),
-        ),
-      ],
     );
   }
 }

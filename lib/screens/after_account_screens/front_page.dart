@@ -46,7 +46,7 @@ class _FrontPageState extends State<FrontPage> {
               const _DeletedButton(),
               const SizedBox(height: 10),
               const _MyCategories(),
-              const Expanded(child: SizedBox()),
+              const SizedBox(height: 8),
               const _BottomBar(),
               const SizedBox(height: 8),
             ],
@@ -82,7 +82,12 @@ class _MainCategories extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () {
                 Navigator.of(context).push(
-                  navigate(const ModelStatusClass(appBarTitle: 'Pending')),
+                  navigate(
+                    const ModelStatusClass(
+                      appBarTitle: 'Pending',
+                      showingDel: false,
+                    ),
+                  ),
                 );
               },
               style: categoriesButtonStyle(c.secondary, c.secondary),
@@ -111,7 +116,12 @@ class _MainCategories extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () {
                 Navigator.of(context).push(
-                  navigate(const ModelStatusClass(appBarTitle: 'Completed')),
+                  navigate(
+                    const ModelStatusClass(
+                      appBarTitle: 'Completed',
+                      showingDel: false,
+                    ),
+                  ),
                 );
               },
               style: categoriesButtonStyle(c.onSecondary, c.onPrimaryFixed),
@@ -144,7 +154,6 @@ class _MyCategories extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final sz = MediaQuery.sizeOf(context);
     return StreamBuilder(
       stream: context.read<StateManagementProvider>().streamFetching(),
       builder: (context, snaps) {
@@ -154,63 +163,64 @@ class _MyCategories extends StatelessWidget {
           return EmptyCategoryBox();
         }
         final data = snaps.data!.docs;
-        return Column(
-          crossAxisAlignment: .start,
-          children: [
-            Row(
-              mainAxisAlignment: .spaceBetween,
-              children: [
-                const Text('Categories', style: Style.black14),
-                IconButton(
-                  onPressed: () {
-                    final p = context.read<StateManagementProvider>();
-                    final contro = p.categoryCon;
-                    sheet(
-                      context,
-                      CategoryRelatedSheet(
-                        title: 'New Category',
-                        controller: contro,
-                        deletable: false,
-                      ),
-                    );
-                  },
-                  padding: .zero,
-                  icon: Row(
-                    children: [
-                      Icon(Icons.add, color: const Color(0xFF0F6E56)),
-                      const Text('Add new', style: Style.grn12),
-                    ],
+        return Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  const Text('Categories', style: Style.black14),
+                  IconButton(
+                    visualDensity: const VisualDensity(vertical: -3),
+                    onPressed: () {
+                      final p = context.read<StateManagementProvider>();
+                      final contro = p.categoryCon;
+                      sheet(
+                        context,
+                        CategoryRelatedSheet(
+                          title: 'New Category',
+                          controller: contro,
+                          deletable: false,
+                        ),
+                      );
+                    },
+                    padding: .zero,
+                    icon: Row(
+                      children: [
+                        Icon(Icons.add, color: const Color(0xFF0F6E56)),
+                        const Text('Add new', style: Style.grn12),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: Card(
+                  clipBehavior: .antiAlias,
+                  color: const Color(0x00000000),
+                  shadowColor: const Color(0x00000000),
+                  margin: .zero,
+                  child: ListView.builder(
+                    scrollDirection: Axis.vertical,
+                    itemCount: data.length,
+                    itemBuilder: (context, index) {
+                      final ind = data[index];
+                      final cateName = ind['Category Name'];
+                      final hasColor = ind.data().containsKey('color');
+                      final color = hasColor ? Color(ind['color']) : c.primary;
+                      return _CategoryBtn(
+                        data: data,
+                        index: index,
+                        color: color,
+                        cateName: cateName,
+                      );
+                    },
                   ),
                 ),
-              ],
-            ),
-            SizedBox(
-              height: sz.height * 0.3,
-              width: sz.width * 1.0,
-              child: Card(
-                margin: const EdgeInsets.all(0),
-                color: const Color(0x00000000),
-                shadowColor: const Color(0x00000000),
-                clipBehavior: .antiAlias,
-                child: ListView.builder(
-                  scrollDirection: Axis.vertical,
-                  itemCount: data.length,
-                  itemBuilder: (context, index) {
-                    final ind = data[index];
-                    final cateName = ind['Category Name'];
-                    final hasColor = ind.data().containsKey('color');
-                    final color = hasColor ? Color(ind['color']) : c.primary;
-                    return _CategoryBtn(
-                      data: data,
-                      index: index,
-                      color: color,
-                      cateName: cateName,
-                    );
-                  },
-                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -319,9 +329,11 @@ class _DeletedButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return ElevatedButton(
-      onPressed: () => Navigator.of(
-        context,
-      ).push(navigate(const ModelStatusClass(appBarTitle: 'Deleted'))),
+      onPressed: () => Navigator.of(context).push(
+        navigate(
+          const ModelStatusClass(appBarTitle: 'Deleted', showingDel: true),
+        ),
+      ),
       style: ElevatedButton.styleFrom(
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

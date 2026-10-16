@@ -7,8 +7,13 @@ import 'package:to_do_app/utils/textStyles/styles.dart';
 
 // ignore: must_be_immutable
 class ModelStatusClass extends StatefulWidget {
+  final bool showingDel;
   final String appBarTitle;
-  const ModelStatusClass({super.key, required this.appBarTitle});
+  const ModelStatusClass({
+    super.key,
+    required this.appBarTitle,
+    required this.showingDel,
+  });
 
   @override
   State<ModelStatusClass> createState() => _ModelClassState();
@@ -39,6 +44,7 @@ class _ModelClassState extends State<ModelStatusClass> {
                   st: context.read<StateManagementProvider>().taskStreamFetch(
                     widget.appBarTitle,
                   ),
+                  delPage: widget.showingDel ? true : null,
                 ),
               ],
             ),
@@ -59,7 +65,7 @@ class _TopBar extends StatelessWidget {
     return Selector<StateManagementProvider, bool>(
       selector: (_, pro) => pro.toSelectMultiple,
       builder: (context, allowed, child) {
-        return AnimatedSwitcher(          
+        return AnimatedSwitcher(
           duration: Duration(milliseconds: 600),
           child: allowed
               ? _MoreOptionsBox(appBarTitle: appBarTitle)

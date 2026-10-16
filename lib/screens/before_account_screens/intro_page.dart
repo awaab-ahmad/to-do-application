@@ -56,14 +56,17 @@ class _LogoContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return Container(
-      height: 75,
-      width: 75,
-      decoration: BoxDecoration(
-        color: c.onPrimary,
-        borderRadius: .circular(15),
+    return Hero(
+      tag: 'frontLogo',
+      child: Container(
+        height: 75,
+        width: 75,
+        decoration: BoxDecoration(
+          color: c.onPrimary,
+          borderRadius: .circular(15),
+        ),
+        child: Icon(Icons.check, size: 50, color: c.onSecondary),
       ),
-      child: Icon(Icons.check, size: 50, color: c.onSecondary),
     );
   }
 }

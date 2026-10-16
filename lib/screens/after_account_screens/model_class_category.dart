@@ -44,7 +44,7 @@ class _ModelClassState extends State<ModelCategoryClass> {
               Selector<StateManagementProvider, Stream>(
                 selector: (_, pro) => pro.myCategoriesSteam!,
                 builder: (context, strm, child) =>
-                    Tasks(appBarTitle: widget.appBarTitle, st: strm),
+                    Tasks(appBarTitle: widget.appBarTitle, st: strm, ),
               ),
             ],
           ),

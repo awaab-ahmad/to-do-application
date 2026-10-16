@@ -11,9 +11,15 @@ import 'package:to_do_app/utils/reusables.dart/indicator_navigator.dart';
 import 'package:to_do_app/utils/textStyles/styles.dart';
 
 class Tasks extends StatelessWidget {
+  final bool? delPage;
   final Stream st;
   final String appBarTitle;
-  const Tasks({super.key, required this.st, required this.appBarTitle});
+  const Tasks({
+    super.key,
+    required this.st,
+    required this.appBarTitle,
+    this.delPage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,26 +28,44 @@ class Tasks extends StatelessWidget {
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: .circular(15)),
         clipBehavior: .antiAlias,
-        color: const Color(0x00000000),
-        shadowColor: const Color(0x00000000),
+        color: c.primaryContainer,
+        elevation: 0,
         child: StreamBuilder(
           stream: st,
           builder: (context, snp) {
-            if (snp.connectionState == ConnectionState.waiting) {
-              return Center(child: const GlobalIndicator());
-            } else if (snp.hasError) {
+            if (snp.hasError) {
+              if (kDebugMode) print('Error');
               return const _ErrorBox();
+            } else if (snp.connectionState == ConnectionState.waiting) {
+              return Center(child: const GlobalIndicator());
             } else if (!snp.hasData || snp.data!.docs.isEmpty) {
-              return const _EmptyContainer();
+              return _EmptyContainer(
+                subTitle: (delPage == false || delPage == null)
+                    ? 'Tasks you add or move here will show up on this page.'
+                    : 'Tasks that gets deleted would be visible here, you can keep or permanently delete them',
+              );
             }
-            final data = snp.data!.docs;
+
+            bool validatePresence(dynamic data) {
+              return data.containsKey('Task Title') &&
+                  data.containsKey('Dated on') &&
+                  data.containsKey('Category Name') &&
+                  data.containsKey('Task Description') &&
+                  data.containsKey('Completion Date');
+            }
+
+            final data = snp.data!.docs.where((doc) {
+              final map = doc.data() as Map<String, dynamic>;
+              return validatePresence(map);
+            }).toList();
+
             return ListView.builder(
               itemCount: data.length,
               itemBuilder: (context, index) {
                 final ind = data[index];
                 final dynamic id = ind.id;
                 final String title = ind['Task Title'];
-                final String date = ind['Dated on'];
+                String date = ind['Dated on'];
                 final hasColor = ind.data().containsKey('color');
                 final color = hasColor ? Color(ind['color']) : c.primary;
                 final String category = ind['Category Name'];
@@ -112,7 +136,8 @@ class _ErrorBox extends StatelessWidget {
 }
 
 class _EmptyContainer extends StatelessWidget {
-  const _EmptyContainer();
+  final String subTitle;
+  const _EmptyContainer({required this.subTitle});
 
   @override
   Widget build(BuildContext context) {
@@ -134,11 +159,7 @@ class _EmptyContainer extends StatelessWidget {
         const SizedBox(height: 5),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: const Text(
-            textAlign: .center,
-            'Tasks you add or move here will show up on this page.',
-            style: Style.gry12,
-          ),
+          child: Text(subTitle, textAlign: .center, style: Style.gry12),
         ),
         const SizedBox(height: 20),
         ElevatedButton(
@@ -257,7 +278,7 @@ class TaskTile extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              Text(category, style: Style.gry12),
+                              Text(category, style: Style.gry10),
                             ],
                           ),
                         ),
@@ -268,12 +289,10 @@ class TaskTile extends StatelessWidget {
                               Icon(
                                 Icons.calendar_today_outlined,
                                 color: c.onSecondaryFixed,
-                                size: 25,
+                                size: 20,
                               ),
                               const SizedBox(width: 5),
-                              FittedBox(
-                                child: Text(date, style: Style.drkOrg10),
-                              ),
+                              Text(date, style: Style.drkOrg10),
                             ],
                           ),
                         ),
