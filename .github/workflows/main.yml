@@ -73,5 +73,5 @@ jobs:
       - name: Getting the page ready
         uses: softprops/action-gh-releaes@v2
         with: 
-          files: build/app/outputs/flutter-apk/*.apk
+          files: build/app/outputs/flutter-apk/*.apk 
 
