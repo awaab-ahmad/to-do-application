@@ -3,7 +3,7 @@ name: Task Application
 on: 
   push:
     tags:     
-      - tag: 'v*'
+      - 'v*'
   pull_request: 
 
 
