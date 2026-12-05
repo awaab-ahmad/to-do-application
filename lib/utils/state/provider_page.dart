@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:to_do_app/utils/reusables.dart/snack_bar.dart';
@@ -155,7 +155,7 @@ class StateManagementProvider extends ChangeNotifier {
             .collection('Users')
             .doc(auth.currentUser!.uid)
             .collection('Tasks')
-            .doc(id);       
+            .doc(id);
         batch.delete(ref);
       }
       await batch.commit();
@@ -194,6 +194,26 @@ class StateManagementProvider extends ChangeNotifier {
         .collection('Tasks')
         .where('Task Status', isEqualTo: statusNm)
         .snapshots();
+  }
+
+  Future nameChanging(TextEditingController newName, BuildContext c) async {
+    if (newName.text.trim().isNotEmpty) {
+      try {
+        isSettingTask = true;
+        notifyListeners();
+        final name = newName.text.trim();
+        await FirebaseAuth.instance.currentUser!.updateDisplayName(name);
+      } on FirebaseAuthException catch (e) {
+        if (kDebugMode) print(e);
+      } finally {
+        isSettingTask = false;
+        newName.clear();
+        if (c.mounted) {
+          Navigator.of(c).pop();
+        }
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> signUpFunction(BuildContext context) async {

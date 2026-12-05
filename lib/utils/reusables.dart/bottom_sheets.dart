@@ -1,108 +1,125 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:to_do_app/utils/state/provider_page.dart';
 import 'package:to_do_app/utils/reusables.dart/field_borders.dart';
 import 'package:to_do_app/utils/reusables.dart/indicator_navigator.dart';
 import 'package:to_do_app/utils/textStyles/styles.dart';
 
-// This bottom sheet below is for changing the user's name
-// Container userNameChangingBottomSheet(
-//   double w,
-//   double h,
-//   BuildContext context,
-//   TextEditingController controller,
-// ) {
-//   final buttonStyle = ElevatedButton.styleFrom(
-//     fixedSize: Size(w * 0.33, h * 0.05),
-//     backgroundColor: const Color(0xFFFFB74D),
-//     padding: const EdgeInsets.symmetric(vertical: 05),
-//     overlayColor: const Color(0xFF000000),
-//     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-//   );
-//   return Container(
-//     height: h * 0.23,
-//     width: w * 1.0,
-//     decoration: BoxDecoration(
-//       color: const Color(0xFFFFF9F0),
-//       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-//     ),
-//     child: Padding(
-//       padding: const EdgeInsets.symmetric(horizontal: 12),
-//       child: Column(
-//         mainAxisSize: .min,
-//         crossAxisAlignment: .center,
-//         children: [
-//           const SizedBox(height: 05),
-//           const SizedBox(
-//             height: 15,
-//             width: 60,
-//             child: Card(color: Color(0xFF000000)),
-//           ),
-//           const SizedBox(height: 10),
-//           TextField(
-//             controller: controller,
-//             cursorColor: const Color(0xFF000000),
-//             cursorRadius: Radius.circular(15),
-//             autofocus: true,
-//             style: styleOnly(const Color(0xFF787878), 13, FontWeight.w600),
-//             decoration: InputDecoration(
-//               contentPadding: const EdgeInsets.symmetric(
-//                 horizontal: 05,
-//                 vertical: 0,
-//               ),
-//               iconColor: const Color(0xFF000000),
-//               hintText: 'Enter New Name',
-//               hintStyle: styleOnly(
-//                 const Color(0xFf787878),
-//                 13,
-//                 FontWeight.w600,
-//               ),
-//               focusedBorder: focusB,
-//               enabledBorder: enabledB,
-//             ),
-//           ),
-//           const Expanded(child: SizedBox()),
-//           Row(
-//             mainAxisAlignment: .end,
-//             children: [
-//               ElevatedButton(
-//                 style: buttonStyle,
-//                 onPressed: () {
-//                   if (controller.text.isNotEmpty) controller.clear();
-//                   Navigator.of(context).pop();
-//                 },
-//                 child: const Text('Cancel', style: Style.black13),
-//               ),
-//               const SizedBox(width: 08),
-//               context.watch<StateManagementProvider>().isSettingTask == true
-//                   ? SizedBox(
-//                       height: h * 0.05,
-//                       width: w * 0.33,
-//                       child: Center(child: const GlobalIndicator()),
-//                     )
-//                   : ElevatedButton(
-//                       style: buttonStyle,
-//                       onPressed: () async {
-//                         final br = ScaffoldMessenger.of(context);
-//                         await context
-//                             .read<StateManagementProvider>()
-//                             .nameUpdating(controller);
-//                         br.showSnackBar(
-//                           globalBar('Restart app to see changes'),
-//                         );
-//                         if (!context.mounted) return;
-//                         Navigator.of(context).pop();
-//                       },
-//                       child: const Text('Change', style: Style.black13),
-//                     ),
-//             ],
-//           ),
-//           const SizedBox(height: 20),
-//         ],
-//       ),
-//     ),
-//   );s
-// }
+class EditUserNameSheet extends StatelessWidget {
+  final TextEditingController newNameController;
+  const EditUserNameSheet({super.key, required this.newNameController});
+
+  static ButtonStyle stl(Color bg, Color bor) {
+    return ElevatedButton.styleFrom(
+      elevation: 0,
+      padding: const .symmetric(vertical: 15),
+      shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+      backgroundColor: bg,
+      side: BorderSide(color: bor, width: 1.4),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sz = MediaQuery.sizeOf(context);
+    final c = Theme.of(context).colorScheme;
+    return Container(
+      padding: const .symmetric(horizontal: 16),
+      height: sz.height * 0.4,
+      decoration: BoxDecoration(
+        color: c.primaryContainer,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          const SizedBox(height: 10),
+          Center(
+            child: SizedBox(
+              height: 10,
+              width: 60,
+              child: Card(margin: .zero, color: c.onSurfaceVariant),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: .spaceBetween,
+            children: [
+              Text('Edit username', style: Style.blc17Light),
+              Selector<StateManagementProvider, bool>(
+                selector: (_, p) => p.isSettingTask,
+                builder: (_, isChanging, _) {
+                  if (isChanging) {
+                    return SizedBox(
+                      width: 25,
+                      height: 25,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  return SizedBox.shrink();
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Text('This is the name shown on your profile', style: Style.gry12),
+          const SizedBox(height: 5),
+          Text('New username', style: Style.gry13),
+          const SizedBox(height: 5),
+          TextField(
+            maxLength: 25,
+            controller: newNameController,
+            style: Style.gry13,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: c.onSecondary,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 0,
+                horizontal: 08,
+              ),
+              focusedBorder: focusB,
+              enabledBorder: enabledB,
+              hintText: 'e.g. Usman Rashid',
+              hintStyle: Style.mutedGry11,
+            ),
+          ),
+          const Expanded(child: SizedBox()),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton(
+                  style: stl(c.onSecondary, c.onPrimaryFixed),
+                  onPressed: () {
+                    newNameController.clear();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('Cancel', style: Style.black13),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Selector<StateManagementProvider, bool>(
+                  selector: (_, pro) => pro.isSettingTask,
+                  builder: (_, allowed, _) => ElevatedButton(
+                    style: stl(c.primary, c.primary),
+                    onPressed: allowed
+                        ? null
+                        : () async {
+                            final p = context.read<StateManagementProvider>();
+                            await p.nameChanging(newNameController, context);
+                          },
+                    child: Text('Save', style: Style.black13),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+}
 
 Future sheet(BuildContext context, Widget child) async {
   return showModalBottomSheet(
@@ -338,7 +355,7 @@ class CategoryRelatedSheet extends StatelessWidget {
       padding: const .symmetric(horizontal: 16),
       height: sz.height * 0.45,
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F3ED),
+        color: c.primaryContainer,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(

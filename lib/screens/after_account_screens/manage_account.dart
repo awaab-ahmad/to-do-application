@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:to_do_app/utils/reusables.dart/bottom_sheets.dart';
 import 'package:to_do_app/utils/state/provider_page.dart';
 import 'package:to_do_app/utils/reusables.dart/after_acc_topbar.dart';
 import 'package:to_do_app/utils/reusables.dart/indicator_navigator.dart';
@@ -51,6 +53,14 @@ class ManageAccountPage extends StatelessWidget {
                       ic: Icons.edit,
                       icColor: c.onSecondaryFixed,
                       containerBg: c.secondary,
+                      onPressed: () {
+                        sheet(
+                          context,
+                          EditUserNameSheet(
+                            newNameController: newNameController,
+                          ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -64,6 +74,7 @@ class ManageAccountPage extends StatelessWidget {
                       ic: Icons.lock,
                       icColor: c.onSurfaceVariant,
                       containerBg: c.primaryFixed,
+                      onPressed: null,
                     ),
                   ),
                 ],
@@ -85,12 +96,14 @@ class _Fields extends StatelessWidget {
   final IconData ic;
   final Color icColor;
   final Color containerBg;
+  final Function()? onPressed;
   const _Fields({
     required this.nm,
     required this.nmStyle,
     required this.ic,
     required this.icColor,
     required this.containerBg,
+    this.onPressed,
   });
 
   @override
@@ -110,7 +123,7 @@ class _Fields extends StatelessWidget {
           Text(nm, style: nmStyle),
           IconButton(
             visualDensity: const VisualDensity(vertical: -2),
-            onPressed: () {},
+            onPressed: onPressed,
             icon: Icon(ic, color: icColor, size: 25),
           ),
         ],
@@ -151,74 +164,3 @@ class _SignOutButton extends StatelessWidget {
     );
   }
 }
- //   trailing: IconButton(
-                  //     onPressed: () {
-                  //       final p = context.read<StateManagementProvider>();
-                  //       WidgetsBinding.instance.addPostFrameCallback((_) {
-                  //         // showModalBottomSheet(
-                  //         //   useSafeArea: true,
-                  //         //   enableDrag: p.isSettingTask == true ? false : true,
-                  //         //   isDismissible: p.isSettingTask == true ? false : true,
-                  //         //   isScrollControlled: true,
-                  //         //   context: context,
-                  //         //   builder: (context) {
-                  //         //     return Padding(
-                  //         //       padding: EdgeInsets.only(
-                  //         //         bottom: MediaQuery.of(context).viewInsets.bottom,
-                  //         //       ),
-                  //         //       child: userNameChangingBottomSheet(
-                  //         //         width,
-                  //         //         height,
-                  //         //         context,
-                  //         //         newNameController,
-                  //         //       ),
-                  //         //     );
-                  //         //   },
-                  //         // );
-                  //       });
-
-                     // ListTile(
-              //   visualDensity: VisualDensity(vertical: -4),
-              //   shape: RoundedRectangleBorder(
-              //     borderRadius: BorderRadius.circular(15),
-              //   ),
-              //   contentPadding: const EdgeInsets.only(left: 08, right: 04),
-              //   tileColor: Theme.of(context).colorScheme.secondary,
-              //   title: Text(
-              //     'Username: ${context.read<StateManagementProvider>().auth.currentUser!.displayName}',
-              //     style: Style.black12,
-              //   ),
-              //   trailing: IconButton(
-              //     onPressed: () {
-              //       final p = context.read<StateManagementProvider>();
-              //       WidgetsBinding.instance.addPostFrameCallback((_) {
-              //         showModalBottomSheet(
-              //           useSafeArea: true,
-              //           enableDrag: p.isSettingTask == true ? false : true,
-              //           isDismissible: p.isSettingTask == true ? false : true,
-              //           isScrollControlled: true,
-              //           context: context,
-              //           builder: (context) {
-              //             return Padding(
-              //               padding: EdgeInsets.only(
-              //                 bottom: MediaQuery.of(context).viewInsets.bottom,
-              //               ),
-              //               child: userNameChangingBottomSheet(
-              //                 width,
-              //                 height,
-              //                 context,
-              //                 newNameController,
-              //               ),
-              //             );
-              //           },
-              //         );
-              //       });
-              //     },
-              //     padding: EdgeInsets.zero,
-              //     icon: Icon(
-              //       Icons.edit,
-              //       color: const Color(0xFF000000),
-              //       size: height * 0.035,
-              //     ),
-              //   ),
-              // ),
