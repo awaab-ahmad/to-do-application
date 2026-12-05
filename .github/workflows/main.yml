@@ -1,0 +1,52 @@
+name: Task Application
+
+on: 
+  push:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Engine
+        uses: actions/checkout@v4
+
+      - name: SDK
+        uses: subosito/flutter-action@v2
+        with:
+          cache: true
+          channel: stable
+
+      - name: Pub Get
+        run: flutter pub get
+
+      - name: Formatting
+        run: dart format --set-exit-if-changed .
+
+  build:
+    needs: setup
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Engine
+        uses: actions/checkout@v4
+
+      - name: SDK
+        uses: subosito/flutter-action@v2
+        with:
+          cache: true
+
+      - name: Clean
+        run: flutter clean
+
+      - name: Get
+        run: flutter pub get
+
+      - name: Build
+        run: flutter build apk --split-per-abi
+
+      - name: Upload to Actions
+        uses: actions/upload-artifact@v4
+        with: 
+          name: Released Apk
+          path: build/app/outputs/flutter-apk
