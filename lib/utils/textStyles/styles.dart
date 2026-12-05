@@ -31,7 +31,7 @@ class Style {
     fontWeight: .w500,
   );
 
- static const wht18 = TextStyle(
+  static const wht18 = TextStyle(
     fontFamily: 'Poppins',
     color: Color(0xFFFFFFFF),
     fontSize: 18,
@@ -73,7 +73,7 @@ class Style {
     fontWeight: .w500,
   );
 
-   static const wht10 = TextStyle(
+  static const wht10 = TextStyle(
     fontFamily: 'Poppins',
     color: Color(0xFFFFFFFF),
     fontSize: 10,
@@ -156,7 +156,7 @@ class Style {
     fontSize: 14,
     fontWeight: .w500,
   );
-  
+
   static const blc10 = TextStyle(
     fontFamily: 'Poppins',
     color: Color(0xFF000000),

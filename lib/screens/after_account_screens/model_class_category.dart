@@ -8,10 +8,7 @@ import 'package:to_do_app/utils/textStyles/styles.dart';
 // ignore: must_be_immutable
 class ModelCategoryClass extends StatefulWidget {
   String appBarTitle;
-  ModelCategoryClass({
-    super.key,
-    required this.appBarTitle,
-  });
+  ModelCategoryClass({super.key, required this.appBarTitle});
 
   @override
   State<ModelCategoryClass> createState() => _ModelClassState();
@@ -44,7 +41,7 @@ class _ModelClassState extends State<ModelCategoryClass> {
               Selector<StateManagementProvider, Stream>(
                 selector: (_, pro) => pro.myCategoriesSteam!,
                 builder: (context, strm, child) =>
-                    Tasks(appBarTitle: widget.appBarTitle, st: strm, ),
+                    Tasks(appBarTitle: widget.appBarTitle, st: strm),
               ),
             ],
           ),
